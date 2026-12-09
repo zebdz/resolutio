@@ -21,6 +21,7 @@ export const UserDomainCodes = {
   EMAIL_NOT_SET: 'domain.user.emailNotSet',
   EMAIL_NOT_CONFIRMED: 'domain.user.emailNotConfirmed',
   EMAIL_ALREADY_CONFIRMED: 'domain.user.emailAlreadyConfirmed',
+  EMAIL_CONFIRMATION_CONFLICT: 'domain.user.emailConfirmationConflict',
 } as const;
 
 export type UserDomainCode =

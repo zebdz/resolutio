@@ -64,6 +64,7 @@ URL search params for all state (page, search, filters). Server page reads param
   middleName: string | null;
   phoneNumber: string;
   email: string | null;
+  emailConfirmed: boolean;
   nickname: string;
   createdAt: string;           // ISO string, not Date
   allowFindByName: boolean;
@@ -158,6 +159,7 @@ URL search params for all state (page, search, filters). Server page reads param
 ### User Card
 
 - Full name, nickname, phone, and email. A missing email displays as “none” in English and “нет” in Russian.
+- An address has a confirmation badge and a **Confirm email** or **Unconfirm email** action. The dialog identifies the user and address. Confirmation enables password recovery through that address. Accounts without email have neither the badge nor the action.
 - Created at (formatted date)
 - Allow find by name: yes/no indicator
 - Allow find by phone: yes/no indicator
@@ -182,7 +184,7 @@ URL search params for all state (page, search, filters). Server page reads param
 
 ### Post-action Refresh
 
-- After successful block/unblock, call `router.refresh()` to re-run the server page and get updated data
+- After a successful block, unblock or email confirmation change, call `router.refresh()` to get updated data.
 - `router.refresh()` preserves current URL params — filters, search, and page stay intact
 
 ## Unchanged Components
@@ -216,6 +218,7 @@ Added to both `messages/en.json` and `messages/ru.json`.
 ## Security
 
 - Superadmin auth check on action
+- Manual email confirmation updates only `email_confirmed_at` and matches both user ID and reviewed address at write time. Repeating the same decision preserves the timestamp. Changes are logged with actor and target IDs.
 - Rate limit check on action
 - All Date fields serialized to ISO strings before passing to client component
 - No sensitive fields exposed (password, etc.)

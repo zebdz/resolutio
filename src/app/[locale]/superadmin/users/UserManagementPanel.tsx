@@ -7,6 +7,7 @@ import { useTranslations } from 'next-intl';
 import { useRouter, usePathname } from 'next/navigation';
 import * as Headless from '@headlessui/react';
 import { Button } from '@/src/web/components/catalyst/button';
+import { Badge } from '@/src/web/components/catalyst/badge';
 import { Input } from '@/src/web/components/catalyst/input';
 import { Select } from '@/src/web/components/catalyst/select';
 import { Text } from '@/src/web/components/catalyst/text';
@@ -32,6 +33,7 @@ import { BlockHistoryDialog } from './BlockHistoryDialog';
 import { UserPollsDialog } from './UserPollsDialog';
 import { ResetPasswordDialog } from './ResetPasswordDialog';
 import { ResetOtpDialog } from './ResetOtpDialog';
+import { EmailConfirmationAction } from './EmailConfirmationAction';
 import { User } from '@/domain/user/User';
 import { Link } from '@/src/i18n/routing';
 
@@ -63,6 +65,7 @@ export function UserManagementPanel({
   selectedOrg,
 }: UserManagementPanelProps) {
   const t = useTranslations('superadmin.users');
+  const tEmail = useTranslations('account.email');
   const router = useRouter();
   const pathname = usePathname();
 
@@ -429,8 +432,28 @@ export function UserManagementPanel({
                   <div className="text-sm text-zinc-500">
                     @{user.nickname} &middot; {user.phoneNumber}
                   </div>
-                  <div className="text-sm text-zinc-500 wrap-anywhere">
-                    {t('email', { email: user.email ?? t('noEmail') })}
+                  <div className="flex flex-wrap items-center gap-2 text-sm text-zinc-500">
+                    <span className="wrap-anywhere">
+                      {t('email', { email: user.email ?? t('noEmail') })}
+                    </span>
+                    {user.email && (
+                      <>
+                        <Badge color={user.emailConfirmed ? 'green' : 'amber'}>
+                          {tEmail(
+                            user.emailConfirmed
+                              ? 'confirmedBadge'
+                              : 'unconfirmedBadge'
+                          )}
+                        </Badge>
+                        <EmailConfirmationAction
+                          key={`${user.email}:${user.emailConfirmed}`}
+                          userId={user.id}
+                          name={getUserName(user)}
+                          email={user.email}
+                          confirmed={user.emailConfirmed}
+                        />
+                      </>
+                    )}
                   </div>
                 </div>
 

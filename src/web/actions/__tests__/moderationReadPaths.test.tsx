@@ -1,6 +1,6 @@
 /** Admin enrichment and filtering propagate unavailable moderation data.
  * Bulk queries retain Date/ISO payloads and do not fall back to unvalidated ORM statuses.
- * Directory tests cover email display, search, and pagination totals. */
+ * Directory tests cover email confirmation, search, and pagination totals. */
 import { beforeEach, expect, it, vi } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { NextIntlClientProvider } from 'next-intl';
@@ -94,6 +94,7 @@ const directoryUser = {
   phoneNumber: '+79001234567',
   nickname: 'alice1',
   email: 'alice@example.org',
+  emailConfirmedAt: null,
   createdAt: at,
   allowFindByName: true,
   allowFindByPhone: true,
@@ -229,32 +230,66 @@ it('includes partial, case-insensitive email matches in directory results and to
 });
 
 it.each([
-  { locale: 'en', messages: en, label: 'Email', none: 'none' },
-  { locale: 'ru', messages: ru, label: 'Электронная почта', none: 'нет' },
+  {
+    locale: 'en',
+    messages: en,
+    label: 'Email',
+    none: 'none',
+    confirm: 'Confirm email',
+    unconfirm: 'Unconfirm email',
+  },
+  {
+    locale: 'ru',
+    messages: ru,
+    label: 'Электронная почта',
+    none: 'нет',
+    confirm: 'Подтвердить почту',
+    unconfirm: 'Снять подтверждение',
+  },
 ])(
-  'shows stored and missing email addresses in the $locale user directory',
-  async ({ locale, messages, label, none }) => {
-    mocks.users.mockResolvedValue([
-      directoryUser,
-      { ...directoryUser, id: 'u2', nickname: 'bob2', email: null },
-    ]);
+  'shows the email, status and available action in the $locale user directory',
+  async ({ locale, messages, label, none, confirm, unconfirm }) => {
     const { default: Page } =
       await import('@/src/app/[locale]/superadmin/users/page');
-    const html = renderToStaticMarkup(
-      <NextIntlClientProvider
-        locale={locale}
-        messages={messages}
-        timeZone="UTC"
-      >
-        {await Page({ searchParams: Promise.resolve({}) })}
-      </NextIntlClientProvider>
-    );
+    const { confirmedBadge, unconfirmedBadge } = messages.account.email;
 
-    expect(html).toContain(`${label}: ${directoryUser.email}`);
-    expect(html).toContain(`${label}: ${none}`);
+    for (const [email, emailConfirmedAt] of [
+      [directoryUser.email, at],
+      [directoryUser.email, null],
+      [null, null],
+    ] as const) {
+      mocks.users.mockResolvedValue([
+        { ...directoryUser, email, emailConfirmedAt },
+      ]);
+      const html = renderToStaticMarkup(
+        <NextIntlClientProvider
+          locale={locale}
+          messages={messages}
+          timeZone="UTC"
+        >
+          {await Page({ searchParams: Promise.resolve({}) })}
+        </NextIntlClientProvider>
+      );
+
+      expect(html).toContain(`${label}: ${email ?? none}`);
+      expect(html.includes(`>${confirmedBadge}<`)).toBe(
+        emailConfirmedAt !== null
+      );
+      expect(html.includes(`>${unconfirmedBadge}<`)).toBe(
+        email !== null && emailConfirmedAt === null
+      );
+      expect(html.includes(`>${confirm}<`)).toBe(
+        email !== null && emailConfirmedAt === null
+      );
+      expect(html.includes(`>${unconfirm}<`)).toBe(emailConfirmedAt !== null);
+    }
+
     expect(mocks.users).toHaveBeenCalledWith(
       expect.objectContaining({
-        select: expect.objectContaining({ email: true }),
+        select: expect.objectContaining({
+          email: true,
+          emailConfirmedAt: true,
+        }),
       })
     );
   }
