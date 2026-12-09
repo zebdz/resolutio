@@ -1,5 +1,6 @@
 'use client';
 
+/** Presents a superadmin action with its target, pending state and server feedback. */
 import { Button } from '@/src/web/components/catalyst/button';
 import {
   Dialog,
@@ -37,10 +38,14 @@ export function ConfirmDialog({
   return (
     <Dialog open={isOpen} onClose={onClose}>
       <DialogTitle>{title}</DialogTitle>
-      <DialogDescription>{description}</DialogDescription>
+      <DialogDescription className="wrap-anywhere">
+        {description}
+      </DialogDescription>
       <DialogBody>
         {error && (
-          <div className="text-sm text-red-600 dark:text-red-400">{error}</div>
+          <div role="alert" className="text-sm text-red-600 dark:text-red-400">
+            {error}
+          </div>
         )}
       </DialogBody>
       <DialogActions>
