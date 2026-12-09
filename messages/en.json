@@ -1824,7 +1824,9 @@
     "users": {
       "title": "User Management",
       "subtitle": "Search and manage user accounts",
-      "searchPlaceholder": "Search by name, nickname, phone, organization...",
+      "searchPlaceholder": "Search by name, nickname, phone, or email...",
+      "email": "Email: {email}",
+      "noEmail": "none",
       "searchMinChars": "Type at least 3 characters",
       "noResults": "No users found",
       "name": "Name",

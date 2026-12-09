@@ -1,5 +1,7 @@
 'use client';
 
+/** Displays the superadmin user directory and connects its filters and moderation
+ * controls to URL navigation and authorized server actions. */
 import { useState, useCallback } from 'react';
 import { useTranslations } from 'next-intl';
 import { useRouter, usePathname } from 'next/navigation';
@@ -426,6 +428,9 @@ export function UserManagementPanel({
                   <div className="font-medium">{getUserName(user)}</div>
                   <div className="text-sm text-zinc-500">
                     @{user.nickname} &middot; {user.phoneNumber}
+                  </div>
+                  <div className="text-sm text-zinc-500 wrap-anywhere">
+                    {t('email', { email: user.email ?? t('noEmail') })}
                   </div>
                 </div>
 

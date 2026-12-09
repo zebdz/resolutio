@@ -84,6 +84,7 @@ export interface SerializedAdminUserResult {
   lastName: string;
   middleName: string | null;
   phoneNumber: string;
+  email: string | null;
   nickname: string;
   createdAt: string;
   allowFindByName: boolean;
@@ -583,6 +584,7 @@ export async function listUsersForAdminAction(input: {
         { middleName: { contains: search, mode: 'insensitive' } },
         { nickname: { contains: search, mode: 'insensitive' } },
         { phoneNumber: { contains: search, mode: 'insensitive' } },
+        { email: { contains: search, mode: 'insensitive' } },
       ],
     });
   }
@@ -657,6 +659,7 @@ export async function listUsersForAdminAction(input: {
         lastName: true,
         middleName: true,
         phoneNumber: true,
+        email: true,
         nickname: true,
         createdAt: true,
         allowFindByName: true,
@@ -731,6 +734,7 @@ export async function listUsersForAdminAction(input: {
       lastName: user.lastName,
       middleName: user.middleName,
       phoneNumber: user.phoneNumber,
+      email: user.email,
       nickname: user.nickname,
       createdAt: user.createdAt.toISOString(),
       allowFindByName: user.allowFindByName,
