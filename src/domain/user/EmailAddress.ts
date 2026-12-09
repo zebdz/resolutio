@@ -1,3 +1,6 @@
+/** Validates and normalizes addresses for account lookups and email delivery.
+ * Untrusted inputs can be checked without throwing. */
+import { failure, success, type Result } from '../shared/Result';
 import { UserDomainCodes } from './UserDomainCodes';
 
 // RFC 5321 caps a full address at 254 characters.
@@ -13,17 +16,25 @@ export class EmailAddress {
   private constructor(private readonly value: string) {}
 
   static create(raw: string): EmailAddress {
-    const normalized = (raw ?? '').trim().toLowerCase();
+    const result = EmailAddress.tryCreate(raw);
 
-    if (normalized.length === 0 || normalized.length > EMAIL_MAX_LENGTH) {
-      throw new Error(UserDomainCodes.EMAIL_INVALID);
+    if (!result.success) {
+      throw new Error(result.error);
     }
 
-    if (!EMAIL_REGEX.test(normalized)) {
-      throw new Error(UserDomainCodes.EMAIL_INVALID);
+    return result.value;
+  }
+
+  static tryCreate(
+    raw: unknown
+  ): Result<EmailAddress, typeof UserDomainCodes.EMAIL_INVALID> {
+    const normalized = typeof raw === 'string' ? raw.trim().toLowerCase() : '';
+
+    if (normalized.length > EMAIL_MAX_LENGTH || !EMAIL_REGEX.test(normalized)) {
+      return failure(UserDomainCodes.EMAIL_INVALID);
     }
 
-    return new EmailAddress(normalized);
+    return success(new EmailAddress(normalized));
   }
 
   getValue(): string {

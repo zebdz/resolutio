@@ -8,14 +8,14 @@ Rebuild the superadmin users page (`/[locale]/superadmin/users`) from search-onl
 
 - Show all users paginated (10 per page), traditional page-based navigation
 - Display total user count matching current filters
-- Search by name/nickname/phone (optional, no min char requirement)
+- Search by name, nickname, phone, or email (optional, no minimum length)
 - Filters:
   - `created_at`: date range (from/to)
   - `allow_find_by_name`: 3-state (All/Yes/No)
   - `allow_find_by_phone`: 3-state (All/Yes/No)
   - `block status`: 3-state (All/Blocked/Unblocked)
   - `organization`: searchable dropdown (combobox) — select an org to see only its members
-- Each user item displays: full name, nickname, phone, created_at, allow_find_by_name, allow_find_by_phone, block status, # of orgs user is member of, # of polls user participated in
+- Each user item displays: full name, nickname, phone, email, created_at, allow_find_by_name, allow_find_by_phone, block status, # of orgs user is member of, # of polls user participated in
 - Keep existing block/unblock and block history dialogs
 
 ## Approach
@@ -63,6 +63,8 @@ URL search params for all state (page, search, filters). Server page reads param
   lastName: string;
   middleName: string | null;
   phoneNumber: string;
+  email: string | null;
+  emailConfirmed: boolean;
   nickname: string;
   createdAt: string;           // ISO string, not Date
   allowFindByName: boolean;
@@ -79,7 +81,7 @@ URL search params for all state (page, search, filters). Server page reads param
 ```
 
 - Prisma query with dynamic WHERE clauses based on filters
-- Search matches firstName, lastName, middleName, nickname, phoneNumber (case-insensitive)
+- Search matches substrings of firstName, lastName, middleName, nickname, phoneNumber, and email (case-insensitive)
 - Block status filter: subquery on `user_block_statuses` to get latest status per user, filter by blocked/unblocked
 - Organization filter: join through membership table to filter by org ID
 - `organizationCount`: count of active memberships per user
@@ -156,7 +158,8 @@ URL search params for all state (page, search, filters). Server page reads param
 
 ### User Card
 
-- Full name, nickname, phone
+- Full name, nickname, phone, and email. A missing email displays as “none” in English and “нет” in Russian.
+- An address has a confirmation badge and a **Confirm email** or **Unconfirm email** action. The dialog identifies the user and address. Confirmation enables password recovery through that address. Accounts without email have neither the badge nor the action.
 - Created at (formatted date)
 - Allow find by name: yes/no indicator
 - Allow find by phone: yes/no indicator
@@ -181,7 +184,7 @@ URL search params for all state (page, search, filters). Server page reads param
 
 ### Post-action Refresh
 
-- After successful block/unblock, call `router.refresh()` to re-run the server page and get updated data
+- After a successful block, unblock or email confirmation change, call `router.refresh()` to get updated data.
 - `router.refresh()` preserves current URL params — filters, search, and page stay intact
 
 ## Unchanged Components
@@ -215,6 +218,7 @@ Added to both `messages/en.json` and `messages/ru.json`.
 ## Security
 
 - Superadmin auth check on action
+- Manual email confirmation updates only `email_confirmed_at` and matches both user ID and reviewed address at write time. Repeating the same decision preserves the timestamp. Changes are logged with actor and target IDs.
 - Rate limit check on action
 - All Date fields serialized to ISO strings before passing to client component
 - No sensitive fields exposed (password, etc.)

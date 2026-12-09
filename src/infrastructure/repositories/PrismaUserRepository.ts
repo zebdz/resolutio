@@ -1,6 +1,13 @@
 /** Maps validated user aggregates to Prisma records while preserving supplied identities.
- * Persistence rows cross a validated boundary before entering the application core. */
+ * Persistence rows cross a validated boundary before entering the application core.
+ * Address-scoped confirmation writes only change the reviewed email's status. */
+import type {
+  EmailConfirmationStore,
+  PresentUserEmail,
+} from '@/application/auth/SetUserEmailConfirmation';
 import { UserId } from '@/domain/shared/EntityIds';
+import { failure, success } from '@/domain/shared/Result';
+import { UserDomainCodes } from '@/domain/user/UserDomainCodes';
 import { Instant } from '@/domain/shared/Instant';
 import type { UserRepository } from '@/domain/user/UserRepository';
 import { User } from '@/domain/user/User';
@@ -83,7 +90,9 @@ type UserRow = {
   } | null;
 };
 
-export class PrismaUserRepository implements UserRepository {
+export class PrismaUserRepository
+  implements UserRepository, EmailConfirmationStore
+{
   constructor(
     private readonly prisma: PrismaClient,
     private readonly addressIntegrityLogger: AddressIntegrityLogger = new AddressIntegrityLogger()
@@ -411,6 +420,33 @@ export class PrismaUserRepository implements UserRepository {
       where: { id: userId },
       data: { confirmedAt: Instant.toDate(now) },
     });
+  }
+
+  async setEmailConfirmation(
+    userId: UserId,
+    email: PresentUserEmail
+  ): ReturnType<EmailConfirmationStore['setEmailConfirmation']> {
+    const target = { id: userId, email: email.address.getValue() };
+    const confirmed = email.kind === 'confirmed';
+    const updated = await this.prisma.user.updateMany({
+      where: { ...target, emailConfirmedAt: confirmed ? null : { not: null } },
+      data: {
+        emailConfirmedAt: confirmed ? Instant.toDate(email.confirmedAt) : null,
+      },
+    });
+
+    if (updated.count === 1) {
+      return success('changed');
+    }
+
+    const alreadyApplied = await this.prisma.user.findFirst({
+      where: { ...target, emailConfirmedAt: confirmed ? { not: null } : null },
+      select: { id: true },
+    });
+
+    return alreadyApplied
+      ? success('unchanged')
+      : failure(UserDomainCodes.EMAIL_CONFIRMATION_CONFLICT);
   }
 
   private toDomain(user: UserRow): User {

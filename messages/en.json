@@ -1547,6 +1547,7 @@
       "emailNotSet": "No email address on file",
       "emailNotConfirmed": "That email address is not confirmed yet",
       "emailAlreadyConfirmed": "That email address is already confirmed",
+      "emailConfirmationConflict": "The account or its email has changed. Refresh the user list and try again.",
       "address": {
         "countryRequired": "Country is required",
         "cityRequired": "City is required",
@@ -1824,7 +1825,13 @@
     "users": {
       "title": "User Management",
       "subtitle": "Search and manage user accounts",
-      "searchPlaceholder": "Search by name, nickname, phone, organization...",
+      "searchPlaceholder": "Search by name, nickname, phone, or email...",
+      "email": "Email: {email}",
+      "noEmail": "none",
+      "confirmEmail": "Confirm email",
+      "unconfirmEmail": "Unconfirm email",
+      "confirmEmailDescription": "Confirm {email} for {name}? This address can then be used to reset the account password.",
+      "unconfirmEmailDescription": "Remove confirmation from {email} for {name}? Password recovery through this address will require confirmation again.",
       "searchMinChars": "Type at least 3 characters",
       "noResults": "No users found",
       "name": "Name",
