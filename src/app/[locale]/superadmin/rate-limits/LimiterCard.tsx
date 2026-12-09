@@ -16,7 +16,7 @@ import {
   type LimiterOverview,
   type EnrichedEntry,
 } from '@/src/web/actions/superadmin/rateLimitAdmin';
-import { ConfirmDialog } from './ConfirmDialog';
+import { ConfirmDialog } from '@/web/components/superadmin/ConfirmDialog';
 import { User } from '@/domain/user/User';
 
 interface LimiterCardProps {

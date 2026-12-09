@@ -3,6 +3,17 @@ import { EmailAddress } from '../EmailAddress';
 import { UserDomainCodes } from '../UserDomainCodes';
 
 describe('EmailAddress', () => {
+  it('validates an address from a form as an explicit result', () => {
+    expect(EmailAddress.tryCreate('')).toEqual({
+      success: false,
+      error: UserDomainCodes.EMAIL_INVALID,
+    });
+    expect(EmailAddress.tryCreate(' Alice@Example.org ')).toEqual({
+      success: true,
+      value: EmailAddress.create('alice@example.org'),
+    });
+  });
+
   it('accepts a well-formed address', () => {
     expect(EmailAddress.create('ivan@mail.ru').getValue()).toBe('ivan@mail.ru');
   });

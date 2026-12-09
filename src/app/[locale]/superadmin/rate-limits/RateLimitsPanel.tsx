@@ -9,7 +9,7 @@ import {
   type LimiterOverview,
 } from '@/src/web/actions/superadmin/rateLimitAdmin';
 import { LimiterCard } from './LimiterCard';
-import { ConfirmDialog } from './ConfirmDialog';
+import { ConfirmDialog } from '@/web/components/superadmin/ConfirmDialog';
 
 export function RateLimitsPanel() {
   const t = useTranslations('superadmin.rateLimits');

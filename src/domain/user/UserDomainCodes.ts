@@ -11,6 +11,7 @@ export const UserDomainCodes = {
   MIDDLE_NAME_INVALID: 'domain.user.middleNameInvalid',
   PHONE_NUMBER_INVALID: 'domain.user.phoneNumberInvalid',
   PASSWORD_REQUIRED: 'domain.user.passwordRequired',
+  LANGUAGE_INVALID: 'domain.user.languageInvalid',
   PASSWORD_TOO_SHORT: 'domain.user.passwordTooShort',
   CONSENT_REQUIRED: 'domain.user.consentRequired',
   PASSWORDS_MISMATCH: 'domain.user.passwordsMismatch',
@@ -20,6 +21,7 @@ export const UserDomainCodes = {
   EMAIL_NOT_SET: 'domain.user.emailNotSet',
   EMAIL_NOT_CONFIRMED: 'domain.user.emailNotConfirmed',
   EMAIL_ALREADY_CONFIRMED: 'domain.user.emailAlreadyConfirmed',
+  EMAIL_CONFIRMATION_CONFLICT: 'domain.user.emailConfirmationConflict',
 } as const;
 
 export type UserDomainCode =
