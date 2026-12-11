@@ -7,6 +7,8 @@
     "dev": "next dev -p 8080",
     "build": "prisma generate && next build",
     "start": "./start-production.sh",
+    "release:beta": "bash scripts/release.sh beta",
+    "release:prod": "bash scripts/release.sh prod",
     "lint": "eslint",
     "lint:fix": "eslint --fix",
     "format": "prettier --write .",
