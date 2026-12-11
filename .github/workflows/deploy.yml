@@ -70,6 +70,9 @@ jobs:
   deploy:
     needs: [backup-branch, cleanup-old-backups]
     runs-on: ubuntu-latest
+    concurrency:
+      group: resolutio-deploy-${{ inputs.branch }}
+      cancel-in-progress: false
 
     env:
       SERVER_USER: www-root
@@ -81,6 +84,9 @@ jobs:
     steps:
       - name: Checkout code
         uses: actions/checkout@v6
+
+      - name: Verify tagged release contents
+        run: bash scripts/release.sh verify-build
 
       - name: Setup Node.js
         uses: actions/setup-node@v6

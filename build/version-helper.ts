@@ -1,33 +1,25 @@
-import { execSync } from 'child_process';
+/** Label site builds with their release version, checked-out commit and build time. */
+import { execFileSync } from 'node:child_process';
 import fs from 'fs';
 import path from 'path';
 
-// Build-time only helper — execSync is safe here as all commands are hardcoded
-export function getGitVersion(): string {
+export function getGitVersion(root = path.resolve(__dirname, '..')): string {
+  const pkg = JSON.parse(
+    fs.readFileSync(path.join(root, 'package.json'), 'utf8')
+  );
+  const release = `v${pkg.version}`;
+
   try {
-    return execSync('git describe --tags').toString().trim();
+    const sha = execFileSync('git', ['rev-parse', '--short=7', 'HEAD'], {
+      cwd: root,
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'ignore'],
+    }).trim();
+
+    return `${release}-${sha}`;
   } catch {
-    try {
-      const pkg = JSON.parse(
-        fs.readFileSync(
-          path.resolve(__dirname, '..', 'package.json'),
-          'utf-8'
-        )
-      );
-      const shortHash = execSync('git rev-parse --short HEAD')
-        .toString()
-        .trim();
-      return `v${pkg.version}-${shortHash}`;
-    } catch {
-      // No git available (e.g. deployed server) — fall back to package version
-      const pkg = JSON.parse(
-        fs.readFileSync(
-          path.resolve(__dirname, '..', 'package.json'),
-          'utf-8'
-        )
-      );
-      return `v${pkg.version}`;
-    }
+    // The packaged site also loads next.config without a Git checkout.
+    return release;
   }
 }
 
