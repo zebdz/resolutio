@@ -30,8 +30,8 @@ Verify commands and implementation details against the relevant source, tests an
 | Product overview and local setup | [Project README](../README.md)                                         |
 | Repository conventions           | [AGENTS.md](../AGENTS.md)                                              |
 | Testing                          | [Testing guide](Testing.md)                                            |
-| Database changes                 | [Prisma migration workflow](Prisma-Migration-Workflow.md)              |
-| Deployment                       | [Deployment summary](DEPLOYMENT-SUMMARY.md)                            |
+| Database changes                 | [Migrations and operator commands](Prisma-Migration-Workflow.md)       |
+| Releases and deployment          | [Release commands and deployment](DEPLOYMENT-SUMMARY.md)               |
 | Request limits                   | [Rate limiting](Rate-Limiting.md)                                      |
 | Superadmin user directory        | [User management](2026-03-21-superadmin-users-page-design.md)          |
 | OTP behavior                     | [OTP throttle](OTP-Throttle.md), [Russian version](OTP-Throttle-ru.md) |

@@ -36,6 +36,26 @@ schema edit → prisma migrate dev → commit migration → push to master → d
 | `yarn prisma:db:push`  | `prisma db push`                   | Pushes schema directly to DB. **No migration file.** No history                 | **Never in this project.** Only for throwaway prototyping                 |
 | `yarn db:status`       | `prisma migrate status`            | Shows which migrations are pending vs applied                                   | Debugging migration state                                                 |
 
+## Operator commands
+
+`db:superadmin:add`, `db:superadmin:remove`, `db:user-confirm` and
+`db:org:add-join-requests` require `MIGRATION_DATABASE_URL`. Supply it to the
+operator process only. Keep the site's `DATABASE_URL` set to `resolutio_runtime`.
+For local development, set `MIGRATION_DATABASE_URL` to your local maintenance login.
+
+From the project directory, this zsh example prompts for the URL without echoing
+it and discards it when the command finishes. Substitute any of the four commands.
+
+```zsh
+(
+  set +x
+  IFS= read -rs 'MIGRATION_DATABASE_URL?Migration database URL (hidden): ' || exit 1
+  printf '\n'
+  export MIGRATION_DATABASE_URL
+  yarn db:superadmin:add
+)
+```
+
 ## Gotchas
 
 ### `db push` skips migration history

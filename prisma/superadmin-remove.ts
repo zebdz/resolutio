@@ -1,9 +1,7 @@
-import 'dotenv/config';
-import pg from 'pg';
+/** Revoke superadmin access after an operator selects and confirms an assignment. */
+import type { Pool } from 'pg';
 import readline from 'readline';
-
-const { Pool } = pg;
-const pool = new Pool({ connectionString: process.env.DATABASE_URL });
+import { runOperatorCommand } from './operator-database';
 
 function ask(question: string): Promise<string> {
   const rl = readline.createInterface({
@@ -19,7 +17,7 @@ function ask(question: string): Promise<string> {
   });
 }
 
-async function main() {
+async function main(pool: Pool) {
   const client = await pool.connect();
 
   try {
@@ -79,11 +77,7 @@ async function main() {
     console.log(`\n  ✅ Removed "${name}" from superadmins.\n`);
   } finally {
     client.release();
-    await pool.end();
   }
 }
 
-main().catch((err) => {
-  console.error('Error:', err);
-  process.exit(1);
-});
+void runOperatorCommand(main);
